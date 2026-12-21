@@ -30,7 +30,7 @@ correct `project.yml` change; the reusable `cuioss-organization` release workflo
 creation, and — because `pages.deploy-at-release: true` — the documentation pages deploy.
 
 Observed timings (use these as the basis for the waits below):
-- PR gating check: **Maven Build ~3–6 min** (matrix over Java 21 + 25). This is a small
+- PR gating check: **Maven Build ~3–6 min** (matrix over Java 25 + 27). This is a small
   test-support library with no integration/e2e suites, so a full green PR is typically
   **~4–7 min**.
 - Release workflow itself: **~6 min**, but Maven Central propagation, the GitHub release
