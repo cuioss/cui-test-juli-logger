@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-cui-test-juli-logger is a Java library (Java 21+) that provides testing utilities for Java Util Logging (JUL) in JUnit 5 tests. It allows capturing, configuring, and asserting log messages during unit tests.
+cui-test-juli-logger is a Java library (Java 25+) that provides testing utilities for Java Util Logging (JUL) in JUnit 5 tests. It allows capturing, configuring, and asserting log messages during unit tests.
 
 **Maven Coordinates**: `de.cuioss.test:cui-test-juli-logger`
 
