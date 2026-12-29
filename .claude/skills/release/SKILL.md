@@ -44,12 +44,11 @@ Observed timings (use these as the basis for the waits below):
 ```yaml
 consumers:
   - cuioss-parent-pom:version.cui.test.juli.logger
-  - nifi-extensions:version.cui.test.juli.logger
 ```
 
-After the release lands, the org automation opens parent-bump PRs in those repos. That is
+After the release lands, the org automation opens a parent-bump PR in that repo. That is
 follow-on automation, **not** part of this skill — but mention it in the final report so
-the operator knows to expect them. A `cuioss-parent-pom` bump additionally needs its own
+the operator knows to expect it. That bump additionally needs its own
 release before the wider org picks the change up.
 
 ## Workflow
@@ -97,10 +96,6 @@ git checkout main && git pull --ff-only origin main
 
 ### Step 4 — Create the release branch
 
-Branch name uses the `chore/` prefix (required — the Maven CI workflow only triggers on
-`main`, `feature/*`, `fix/*`, `chore/*`, `release/*`, `dependabot/**`; other prefixes skip
-the `build` check and block the merge):
-
 ```bash
 git checkout -b chore/release_<version>
 ```
@@ -147,7 +142,7 @@ gh pr checks <pr#> --repo cuioss/cui-test-juli-logger --watch
 
 - If a check fails, read the failing run's log (`gh run view <id> --log-failed`), fix the
   cause on the branch, push, and re-wait. **Never** merge a red PR.
-- Follow the PR-comment protocol in `CLAUDE.md`; every comment MUST get a reply and MUST be
+- Follow the review-comment rules in `AGENTS.md` (_Git workflow_): every comment gets a reply and is
   resolved — fix it and say so, or explain why not. Ask the user when uncertain. Enumerate
   **all** comments, not just the first page:
   ```bash
@@ -169,15 +164,18 @@ gh pr checks <pr#> --repo cuioss/cui-test-juli-logger --watch
   Before merging, assert the unresolved count is zero rather than eyeballing the list.
 - Re-run Step 7 after any push.
 
-### Step 9 — Merge → release starts automatically
+### Step 9 — Merge → the release starts automatically
 
-Once checks are green and comments resolved:
+Once the checks are green and every comment is resolved:
 
 ```bash
-gh pr merge <pr#> --repo cuioss/cui-test-juli-logger --squash --delete-branch
+gh pr merge <pr#> --repo cuioss/cui-test-juli-logger
+gh pr view <pr#> --repo cuioss/cui-test-juli-logger --json state --jq .state
 ```
-Merging this PR (it touches `.github/project.yml`) fires `release.yml` automatically — do
-**not** dispatch the release manually unless the auto-trigger demonstrably did not fire.
+
+`main` has a merge queue, so the first command only queues the PR; the queue squashes it, and GitHub deletes the head
+branch. Wait until the state is `MERGED`. Merging the `project.yml` change fires `release.yml`; do **not** dispatch the
+release by hand unless the auto-trigger demonstrably did not fire.
 
 ### Step 10 — Wait for the Release workflow (~30 min)
 
@@ -201,7 +199,7 @@ curl -sfI https://repo1.maven.org/maven2/de/cuioss/test/cui-test-juli-logger/<ve
 Confirm the tag exists, a GitHub release for `<version>` was created, and the artifact is
 resolvable from Maven Central (`200`).
 
-**Check `isDraft`.** This repo has left a release sitting as a **draft** before — a draft
+**Check `isDraft`.** A draft
 release is not visible to consumers and means the workflow did not finish publishing.
 If `isDraft` is `true`, publish it (`gh release edit <version> --draft=false`) and
 investigate the Release workflow run before reporting success.
@@ -287,15 +285,13 @@ Every count must be `1`. Any count `>1` is an unmerged duplicate — collapse it
 ### Step 13 — Done
 
 Report: released version, release URL, the PR number, a short summary of how many dependency
-PRs were collapsed/removed during note reformatting, and a reminder that consumer-bump PRs
-will appear in `cuioss-parent-pom` and `nifi-extensions`.
+PRs were collapsed/removed during note reformatting, and a reminder that a consumer-bump PR
+will appear in `cuioss-parent-pom`.
 
 ## Critical rules
 
 - The release is triggered by **merging a `.github/project.yml` change** — never hand-run
   Maven release goals.
-- Branch prefix **must** be `chore/` (or another CI-accepted prefix) or the build check skips
-  and the merge is blocked.
 - Never merge a red PR; fix and re-wait.
 - Every review comment gets a reply **and** gets resolved — unresolved threads block the merge.
 - Verify the published release is **not a draft**.
